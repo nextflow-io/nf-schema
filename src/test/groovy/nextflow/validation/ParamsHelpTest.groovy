@@ -110,6 +110,27 @@ class ParamsHelpTest extends Dsl2Spec {
         stdout.size() == 12
     }
 
+    void 'should not print wrapped lines of the built-in help parameters'() {
+        when:
+        String schema = Path.of('src/testResources/nextflow_schema.json').toAbsolutePath()
+        String script = """
+            include { paramsHelp } from 'plugin/nf-schema'
+            workflow {
+                log.info paramsHelp(parameters_schema: '$schema')
+            }
+        """
+
+        and:
+        runScript(script)
+        String stdout = capture.toString()
+
+        then:
+        noExceptionThrown()
+        stdout.contains('--input')
+        !stdout.contains('help message of that parameter will be printed')
+        !stdout.contains('or `--helpFull`')
+    }
+
     void 'should print a help message with argument options'() {
         given:
         String schema = Path.of('src/testResources/nextflow_schema.json').toAbsolutePath()
