@@ -128,6 +128,28 @@ class SamplesheetConverterTest extends Dsl2Spec {
         stdout.contains("[[string1:extraField, string2:extraField, integer1:10, integer2:10, boolean1:true, boolean2:true], string1, 25, false, ${rootString}/src/testResources/test.txt, ${rootString}/src/testResources/testDir, ${rootString}/src/testResources/testDir, unique3, 1, itDoesExist]" as String)
     }
 
+    void 'should fail with a clear error on an empty samplesheet'() {
+        given:
+        String scriptText = '''
+            include { samplesheetToList } from 'plugin/nf-schema'
+
+            params.input = "src/testResources/empty.csv"
+            params.schema = "src/testResources/schema_input.json"
+
+            workflow {
+                channel.fromList(samplesheetToList(params.input, params.schema))
+                    .view()
+            }
+        '''
+
+        when:
+        runScript(scriptText)
+
+        then:
+        SchemaValidationException error = thrown(SchemaValidationException)
+        error.message == "File ${rootString}/src/testResources/empty.csv is empty"
+    }
+
     void 'should work fine - quoted CSV'() {
         given:
         String scriptText = '''
