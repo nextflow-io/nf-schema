@@ -180,15 +180,10 @@ class ValidationExtension extends PluginExtensionPoint {
         final ValidationConfig functionConfig = new ValidationConfig(config, session)
 
         // Create the help message
-        HelpMessageCreator helpCreator = new HelpMessageCreator(functionConfig, session)
+        // Leave out the --help, --helpFull and --showHidden entries
+        HelpMessageCreator helpCreator = new HelpMessageCreator(functionConfig, session, false)
         String help = helpCreator.beforeText
-        String helpBodyLines = fullHelp ? helpCreator.fullMessage : helpCreator.getShortMessage(parameter)
-        help += helpBodyLines.readLines().findAll { line ->
-            // Remove added ungrouped help parameters
-            !line.startsWith("--${functionConfig.help.shortParameter}") &&
-            !line.startsWith("--${functionConfig.help.fullParameter}") &&
-            !line.startsWith("--${functionConfig.help.showHiddenParameter}")
-        }.join('\n')
+        help += fullHelp ? helpCreator.fullMessage : helpCreator.getShortMessage(parameter)
         if (!help.endsWith('\n')) {
             help += '\n'
         }

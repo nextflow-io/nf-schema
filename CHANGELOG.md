@@ -1,5 +1,11 @@
 # nextflow-io/nf-schema: Changelog
 
+# Version 3.1.1
+
+## Bug fixes
+
+1. Fixed an issue where `paramsHelp()` printed the wrapped lines of the `--help`, `--helpFull` and `--showHidden` descriptions after removing their first lines. These parameters are now left out before the message is created, which also keeps ungrouped parameters whose names start with `help` in the message.
+
 # Version 3.1.0
 
 ## Added
