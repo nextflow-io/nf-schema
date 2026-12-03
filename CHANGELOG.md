@@ -1,5 +1,11 @@
 # nextflow-io/nf-schema: Changelog
 
+# Version 3.1.1
+
+## Bug fixes
+
+1. Fixed an issue where `samplesheetToList()` and the `schema` keyword failed with a `NullPointerException` on an empty file. They now fail with a validation error that names the empty file.
+
 # Version 3.1.0
 
 ## Added

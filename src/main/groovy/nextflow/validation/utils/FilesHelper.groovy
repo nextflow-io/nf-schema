@@ -63,6 +63,9 @@ public class FilesHelper {
     // Converts a given file to an Groovy object (either a List or a Map)
     //
     static Object fileToObject(Path file, JSONObject schema) {
+        if (getFileHeader(file) == null) {
+            throw new SchemaValidationException("File ${file} is empty", [])
+        }
         String fileType = getFileType(file)
         String delimiter = fileType == 'csv' ? ',' : fileType == 'tsv' ? '\t' : null
         Map schemaMap = schema.toMap()
