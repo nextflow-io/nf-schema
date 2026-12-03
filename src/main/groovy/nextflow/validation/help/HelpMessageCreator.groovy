@@ -35,13 +35,17 @@ class HelpMessageCreator {
     // The length of the terminal
     private final Integer terminalLength = System.getenv('COLUMNS')?.toInteger() ?: 100
 
-    HelpMessageCreator(ValidationConfig inputConfig, Session session) {
+    HelpMessageCreator(ValidationConfig inputConfig, Session session, Boolean showHelpParameters = true) {
         config = inputConfig
         this.assetsHelper = new AssetsHelper(session.baseDir, config.parametersSchema, config.monochromeLogs)
         enumLength = config.help.enumLength
         colors = getLogColors(config.monochromeLogs)
         paramsMap = paramsLoad(getBasePath(session.baseDir, config.parametersSchema)) as Map<String,Map>
-        addHelpParameters()
+        if (showHelpParameters) {
+            addHelpParameters()
+        } else {
+            removeHelpParameters()
+        }
     }
 
     String getShortMessage(String param) {
@@ -292,6 +296,22 @@ class HelpMessageCreator {
             /* groovylint-disable-next-line LineLength */
             'description': "Show all hidden parameters in the help message. This needs to be used in combination with `--${config.help.shortParameter}` or `--${config.help.fullParameter}`."
         ]
+    }
+
+    //
+    // This function removes the help parameters from the ungrouped parameters, so they are left out of the message
+    //
+    private void removeHelpParameters() {
+        Map ungroupedParams = paramsMap['Other parameters']
+        if (ungroupedParams == null) {
+            return
+        }
+        [config.help.shortParameter, config.help.fullParameter, config.help.showHiddenParameter].each { String param ->
+            ungroupedParams.remove(param)
+        }
+        if (ungroupedParams.isEmpty()) {
+            paramsMap.remove('Other parameters')
+        }
     }
 
     //
