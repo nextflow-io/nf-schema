@@ -237,10 +237,10 @@ class SamplesheetConverter {
         // Type string has been found without a valid path format
         Boolean foundStringNoFileFormat = false
 
-        if ((schemaEntry.type ?: '') == 'string') {
+        if (defaultType == 'string') {
             if (validPathFormats.contains(schemaEntry.format ?: defaultFormat)) {
                 foundStringFileFormat = true
-            } else {
+            } else if (!schemaOptions.any { schemaEntry[it] }) {
                 foundStringNoFileFormat = true
             }
         }
