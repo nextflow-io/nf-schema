@@ -177,7 +177,7 @@ public class FilesHelper {
     // Ignore trailing unnamed columns only when all their data cells are empty.
     private static List splitWithHeader(Path file, String delimiter) {
         String header = getFileHeader(file)
-        if (!header?.endsWith(delimiter)) {
+        if (header == null) {
             return file.splitCsv(header:true, strip:true, sep:delimiter, quote:'\"')
         }
 
@@ -190,6 +190,10 @@ public class FilesHelper {
         while (namedCount > 0 && !columns[namedCount - 1]) {
             namedCount--
         }
+        if (namedCount == columns.size()) {
+            return file.splitCsv(header:true, strip:true, sep:delimiter, quote:'\"')
+        }
+
         List<String> namedColumns = columns.take(namedCount)
         if (!namedColumns || namedColumns.any { String name -> !name }) {
             throw new SchemaValidationException("CSV or TSV file '${file}' has a missing header")
