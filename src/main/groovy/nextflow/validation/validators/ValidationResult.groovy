@@ -73,10 +73,13 @@ public class ValidationResult {
             if (error.keyword == 'if' && validationType == 'parameter') {
                 String thenPath = error.schemaLocation + '/then'
                 String elsePath = error.schemaLocation + '/else'
+                String instance = error.instanceLocation ?: ''
                 if (this.result.errors.any { branchError ->
                     String path = branchError.schemaLocation
-                    path == thenPath || path.startsWith(thenPath + '/') ||
-                        path == elsePath || path.startsWith(elsePath + '/')
+                    String branchInstance = branchError.instanceLocation ?: ''
+                    (branchInstance == instance || branchInstance.startsWith(instance + '/')) &&
+                        (path == thenPath || path?.startsWith(thenPath + '/') ||
+                            path == elsePath || path?.startsWith(elsePath + '/'))
                 }) {
                     return
                 }
