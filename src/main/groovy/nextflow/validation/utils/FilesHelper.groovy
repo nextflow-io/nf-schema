@@ -13,7 +13,7 @@ import groovy.json.JsonSlurper
 import groovy.util.logging.Slf4j
 import groovy.transform.CompileStatic
 import java.nio.file.Path
-import java.nio.file.Files
+import nextflow.util.CsvParser
 
 import nextflow.validation.exceptions.SchemaValidationException
 
@@ -93,8 +93,8 @@ public class FilesHelper {
             return new JsonSlurper().parseText(file.text)
         }
         Boolean header = getValueFromJsonPointer('#/items/properties', schema) ? true : false
-        Path cleanFile = header ? sanitize(file) : file
-        List fileContent = cleanFile.splitCsv(header:header, strip:true, sep:delimiter, quote:'\"')
+        List fileContent = header ? splitWithHeader(file, delimiter) :
+            file.splitCsv(header:false, strip:true, sep:delimiter, quote:'\"')
         if (!header) {
             // Flatten no header inputs if they contain one value
             fileContent = fileContent.collect { cont ->
@@ -174,34 +174,38 @@ public class FilesHelper {
     }
 
     //
-    // Sanitizes a CSV or TSV file by removing all trailing commas or tabs in the header
-    //
-    private static Path sanitize(Path file) {
-        // Check if sanitization is needed
-        Reader reader = file.newReader()
-        String firstLine = reader.readLine()
-        reader.close()
-        if (!firstLine.endsWith(',') && !firstLine.endsWith('\t')) {
-            // No sanitization needed
-            return file
+    // Ignore trailing unnamed columns only when all their data cells are empty.
+    private static List splitWithHeader(Path file, String delimiter) {
+        String header = getFileHeader(file)
+        if (!header?.endsWith(delimiter)) {
+            return file.splitCsv(header:true, strip:true, sep:delimiter, quote:'\"')
         }
-        Path tempFile = Files.createTempFile('sanitized_', file.fileName.toString())
-        tempFile.toFile().deleteOnExit()
 
-        PrintWriter writer = new PrintWriter(tempFile.toFile())
-        file.withReader { readerObj ->
-            // Remove trailing commas or tabs from the line
-            while (true) {
-                String line = readerObj.readLine()
-                if (!line) {
-                    break
-                }
-                String sanitizedLine = line.replaceAll('[,\\t]*\$', '')
-                writer.println(sanitizedLine)
-            }
+        CsvParser parser = new CsvParser(empty: '')
+        parser.setSeparator(delimiter)
+        parser.setStrip(true)
+        parser.setQuote('"')
+        List<String> columns = parser.parse(header)
+        int namedCount = columns.size()
+        while (namedCount > 0 && !columns[namedCount - 1]) {
+            namedCount--
         }
-        writer.close()
-        return tempFile
+        List<String> namedColumns = columns.take(namedCount)
+        if (!namedColumns || namedColumns.any { String name -> !name }) {
+            throw new SchemaValidationException("CSV or TSV file '${file}' has a missing header")
+        }
+
+        List<List<String>> rows = (List<List<String>>) file.splitCsv(skip:1, strip:true, sep:delimiter, quote:'\"')
+        return rows.collect { List<String> row ->
+            if (row.drop(namedCount).any { String value -> value }) {
+                throw new SchemaValidationException("CSV or TSV file '${file}' has data in a column with a missing header")
+            }
+            Map<String, String> record = [:]
+            for (int index = 0; index < namedCount; index++) {
+                record[namedColumns[index]] = index < row.size() ? row[index] : null
+            }
+            return record
+        }
     }
 
     //
