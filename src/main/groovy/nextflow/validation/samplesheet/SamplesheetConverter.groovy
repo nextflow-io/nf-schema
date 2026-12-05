@@ -82,7 +82,7 @@ class SamplesheetConverter {
 
         // Validate
         JsonSchemaValidator validator = new JsonSchemaValidator(config)
-        JSONObject schemaJson = new JSONObject(schemaFile.text)
+        JSONObject schemaJson = JsonSchemaValidator.readSchema(schemaFile)
         List samplesheetList
         List samplesheetListTemp = fileToObject(samplesheetFile, schemaJson) as List
         if (config.allowParamsSubstitution) {

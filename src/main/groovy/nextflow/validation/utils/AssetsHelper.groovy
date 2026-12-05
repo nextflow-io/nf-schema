@@ -8,6 +8,8 @@ import groovy.transform.CompileStatic
 import java.nio.file.Path
 import org.json.JSONObject
 
+import nextflow.validation.validators.JsonSchemaValidator
+
 /**
  * Helper class for discovering and generating help for schema files referenced in nextflow_schema.json
  *
@@ -27,7 +29,7 @@ class AssetsHelper {
         this.baseDir = baseDir
         this.schemaPath = getBasePath(baseDir, schemaFileName)
         if (schemaPath.exists()) {
-            JSONObject schemaJson = new JSONObject(schemaPath.text)
+            JSONObject schemaJson = JsonSchemaValidator.readSchema(schemaPath)
             schemaMap = schemaJson.toMap()
         } else {
             schemaMap = [:]
@@ -63,7 +65,7 @@ class AssetsHelper {
                 return null
             }
 
-            JSONObject schemaJson = new JSONObject(fullSchemaPath.text)
+            JSONObject schemaJson = JsonSchemaValidator.readSchema(fullSchemaPath)
 
             return formatSchemaHelp(schemaJson.toMap())
         } catch (e) {

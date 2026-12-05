@@ -165,7 +165,7 @@ class ParameterValidator {
 
         // Validate
         Path schemaPath = getBasePath(session.baseDir, schemaFilename)
-        JSONObject schemaJson = new JSONObject(schemaPath.text)
+        JSONObject schemaJson = JsonSchemaValidator.readSchema(schemaPath)
         ValidationResult validationResult = validator.validate(paramsJSON, schemaJson, schemaPath)
         List<String> paramErrors = validationResult.getErrors('parameter')
         errors.addAll(paramErrors)

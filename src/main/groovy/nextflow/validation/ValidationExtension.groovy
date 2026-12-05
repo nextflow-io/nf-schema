@@ -127,7 +127,7 @@ class ValidationExtension extends PluginExtensionPoint {
         } else {
             jsonObj = input
         }
-        JSONObject schemaJson = new JSONObject(schema.text)
+        JSONObject schemaJson = JsonSchemaValidator.readSchema(schema)
         ValidationResult result = validator.validate(jsonObj, schemaJson, schema)
         List<String> errors = result.getErrors('object')
         if (exitOnError && errors != []) {

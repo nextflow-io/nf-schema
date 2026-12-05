@@ -7,7 +7,9 @@ import groovy.util.logging.Slf4j
 import groovy.transform.CompileStatic
 import java.nio.file.FileSystems
 import java.nio.file.Path
+import org.json.JSONException
 import org.json.JSONObject
+import org.json.JSONParserConfiguration
 import dev.harrel.jsonschema.ValidatorFactory
 import dev.harrel.jsonschema.Validator
 import dev.harrel.jsonschema.EvaluatorFactory
@@ -42,6 +44,14 @@ public class JsonSchemaValidator {
                 EvaluatorFactory.compose(this.customEvaluators, new FormatEvaluatorFactory())
             )
         this.config = config
+    }
+
+    static JSONObject readSchema(Path path) {
+        try {
+            return new JSONObject(path.text, new JSONParserConfiguration().withStrictMode())
+        } catch (JSONException error) {
+            throw new SchemaValidationException("Invalid JSON in schema '${path}': ${error.message}")
+        }
     }
 
     //
