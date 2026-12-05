@@ -67,7 +67,7 @@ class SchemaEvaluator implements Evaluator {
         log.debug("Started validating ${file}")
 
         Path schemaPath = getReferencedSchemaPath(this.schemaDir, this.baseDir, this.schema)
-        JSONObject schemaJson = new JSONObject(schemaPath.text)
+        JSONObject schemaJson = JsonSchemaValidator.readSchema(schemaPath)
         Object groovyObject = fileToObject(file, schemaJson)
         Object json = fileToJson(groovyObject)
         JsonSchemaValidator validator = new JsonSchemaValidator(config)

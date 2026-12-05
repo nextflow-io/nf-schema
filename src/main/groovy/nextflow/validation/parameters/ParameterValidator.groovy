@@ -17,9 +17,7 @@ import nextflow.Session
 import nextflow.util.Duration
 import nextflow.util.MemoryUnit
 import nextflow.util.VersionNumber
-import org.json.JSONException
 import org.json.JSONObject
-import org.json.JSONParserConfiguration
 
 import nextflow.validation.config.ValidationConfig
 import nextflow.validation.exceptions.SchemaValidationException
@@ -167,12 +165,7 @@ class ParameterValidator {
 
         // Validate
         Path schemaPath = getBasePath(session.baseDir, schemaFilename)
-        JSONObject schemaJson
-        try {
-            schemaJson = new JSONObject(schemaPath.text, new JSONParserConfiguration().withStrictMode())
-        } catch (JSONException error) {
-            throw new SchemaValidationException("Invalid JSON in parameter schema '${schemaPath}': ${error.message}")
-        }
+        JSONObject schemaJson = JsonSchemaValidator.readSchema(schemaPath)
         ValidationResult validationResult = validator.validate(paramsJSON, schemaJson, schemaPath)
         List<String> paramErrors = validationResult.getErrors('parameter')
         errors.addAll(paramErrors)
