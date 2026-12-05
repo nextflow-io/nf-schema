@@ -3,6 +3,7 @@ package nextflow.validation.samplesheet
 import static nextflow.validation.utils.Colors.getLogColors
 import static nextflow.validation.utils.FilesHelper.fileToJson
 import static nextflow.validation.utils.FilesHelper.fileToObject
+import static nextflow.validation.utils.FilesHelper.getFileHeader
 import static nextflow.validation.utils.Common.findDeep
 import static nextflow.validation.utils.Common.hasDeepKey
 
@@ -97,6 +98,8 @@ class SamplesheetConverter {
         if (validationErrors) {
             /* groovylint-disable-next-line LineLength */
             String msg = "${colors.red}The following errors have been detected in ${samplesheetName}:\n\n" + validationErrors.join('\n').trim() + "\n${colors.reset}\n"
+            List requiredHeaders = (schemaMap['items'] as Map)?.get('required') as List
+            msg += delimiterHint(samplesheetFile, requiredHeaders)
             log.error('Validation of samplesheet failed!')
             throw new SchemaValidationException(msg, validationErrors)
         }
@@ -119,6 +122,28 @@ class SamplesheetConverter {
         logUnrecognisedHeaders(samplesheetName, unrecognisedHeadersLogger)
 
         return channelFormat
+    }
+
+    private static String delimiterHint(Path file, List requiredHeaders) {
+        String extension = file.extension
+        if (!(extension in ['csv', 'tsv']) || (requiredHeaders?.size() ?: 0) < 2) {
+            return ''
+        }
+
+        String expected = extension == 'csv' ? ',' : '\t'
+        String alternate = extension == 'csv' ? '\t' : ','
+        String header = getFileHeader(file)
+        if (!header || header.contains(expected) || header.contains('"')) {
+            return ''
+        }
+
+        List<String> fields = header.split(alternate).collect { field -> field.trim() }
+        if (!fields.containsAll(requiredHeaders)) {
+            return ''
+        }
+
+        String separator = extension == 'csv' ? 'comma' : 'tab'
+        return "\nA .${extension} samplesheet uses ${separator}-separated fields. Check the delimiter.\n"
     }
 
     // Substitute parameters in the input object recursively using the paramsBinding
