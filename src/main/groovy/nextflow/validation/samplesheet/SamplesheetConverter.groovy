@@ -229,6 +229,7 @@ class SamplesheetConverter {
         String stringValue = (String) value
 
         String defaultFormat = schemaEntry.format ?: ''
+        String defaultType = schemaEntry.type ?: ''
 
         // A valid path format has been found in the schema
         Boolean foundStringFileFormat = false
@@ -246,7 +247,7 @@ class SamplesheetConverter {
 
         schemaOptions.each { option ->
             schemaEntry[option]?.each { subSchema ->
-                if ((subSchema['type'] ?: '' ) == 'string') {
+                if ((subSchema['type'] ?: defaultType) == 'string') {
                     if (validPathFormats.contains(subSchema['format'] ?: defaultFormat)) {
                         foundStringFileFormat = true
                     } else {
