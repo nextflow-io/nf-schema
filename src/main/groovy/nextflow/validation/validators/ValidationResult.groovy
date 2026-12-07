@@ -70,6 +70,21 @@ public class ValidationResult {
                 return
             }
 
+            if (error.keyword == 'if' && validationType == 'parameter') {
+                String thenPath = error.schemaLocation + '/then'
+                String elsePath = error.schemaLocation + '/else'
+                String instance = error.instanceLocation ?: ''
+                if (this.result.errors.any { branchError ->
+                    String path = branchError.schemaLocation
+                    String branchInstance = branchError.instanceLocation ?: ''
+                    (branchInstance == instance || branchInstance.startsWith(instance + '/')) &&
+                        (path == thenPath || path?.startsWith(thenPath + '/') ||
+                            path == elsePath || path?.startsWith(elsePath + '/'))
+                }) {
+                    return
+                }
+            }
+
             String instanceLocation = error.instanceLocation
             String value = getValueFromJsonPointer(instanceLocation, this.rawInput)
             if (config.maxErrValSize >= 1 && value.size() > config.maxErrValSize) {
