@@ -3,7 +3,7 @@ plugins {
 }
 
 dependencies {
-    implementation 'org.json:json:20260522'
+    implementation 'org.json:json:20260719'
     implementation 'dev.harrel:json-schema:1.9.1'
     implementation 'com.sanctionco.jmail:jmail:2.1.0' // Needed for e-mail format validation
 
