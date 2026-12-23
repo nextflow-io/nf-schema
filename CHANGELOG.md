@@ -14,6 +14,10 @@
 4. Fixed an issue where `validateParameters()` would hang, and the params summary would print an object name, when a parameter holds a `Channel` or `Value` (e.g. a typed `Channel<...>` param). The value the parameter was created from (from the `params` config scope, which also holds the values given on the command line and in a params file) is validated and printed in its place, also when the dataflow value is nested in a record parameter. A parameter without such a value is left out.
 5. Fixed an issue where the show hidden parameter given on the command line was not cast to a boolean with the v2 syntax parser, ([#237](https://github.com/nextflow-io/nf-schema/issues/237)).
 
+## Changes
+
+1. Updated `org.json:json` to `20260719` to address [CVE-2026-59171](https://www.cve.org/CVERecord?id=CVE-2026-59171).
+
 # Version 3.0.0
 
 This version contains some breaking changes to the nf-schema API. See the [migration guide](https://nextflow-io.github.io/nf-schema/3.0.0/3_0_0_migration_guide) for more information.
